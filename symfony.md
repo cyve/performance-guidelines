@@ -13,7 +13,7 @@
 - [Docker](#docker)
 - [Misc](#misc)
 - [In test environment](#in-test-environment)
-- |Deployment](#deployment)
+- [Deployment](#deployment)
 - [Other links](#other-links)
 
 ### Configuration
