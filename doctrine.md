@@ -4,6 +4,7 @@
 - [Use the right relationship type](#use-the-right-relationship-type)
 - [Use the right hydratation mode](#use-the-right-hydratation-mode)
 - [Use partial objects](#use-partial-objects)
+- [Use joins smartly](#use-joins-smartly)
 - [Use references](#use-references)
 - [Use custom hydrator](#use-custom-hydrator)
 - [Use batch processing](#use-batch-processing)
@@ -63,6 +64,13 @@ $query = $em->getPartialReference(User::class, $id);
 ```
 
 - https://www.doctrine-project.org/projects/doctrine-orm/en/2.11/reference/partial-objects.html
+
+### Use joins smartly
+```php
+$qb->select('p', 'c')
+   ->from(Product::class, 'p')
+   ->leftJoin('p.category', 'c');
+```
 
 ### Use references
 ```php
