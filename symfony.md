@@ -10,8 +10,10 @@
 - [Twig](#twig)
 - [Kernel](#kernel)
 - [Cache](#cache)
+- [Docker](#docker)
 - [Misc](#misc)
 - [In test environment](#in-test-environment)
+- |Deployment](#deployment)
 - [Other links](#other-links)
 
 ### Configuration
@@ -34,6 +36,21 @@ parameters:
 # config/packages/translation.yaml
 framework:
     enabled_locales: ['en', 'fr']
+```
+
+- Disable annotations
+```yaml
+# config/packages/validation.yaml
+framework:
+    validation:
+        enable_annotations: false
+```
+
+- Disable routing requirements checks
+```
+framework:
+    router:
+        strict_requirements: null
 ```
 
 ### Service container
@@ -91,6 +108,14 @@ See [Doctrine performance guidelines](doctrine.md)
 - Use [Varnish](https://symfony.com/doc/5.4/http_cache/varnish.html) or [Symfony's reverse proxy](https://symfony.com/doc/5.4/http_cache.html#symfony-reverse-proxy).
 - Use [CachingHttpClient](https://symfony.com/doc/5.4/http_client.html#caching-requests-and-responses) to cache HTTP responses.
 
+### Docker
+- Use `:cached` volumes for `vendor` and `var`
+```yaml
+volumes:
+    - ./var:/var/www/var:cached
+    - ./vendor:/var/www/vendor:cached
+```
+
 ### Misc
 - Optimize [logging](https://symfony.com/doc/5.4/logging.html).
 - Use Symfony Messenger to [execute code](https://symfony.com/doc/5.4/messenger.html), [run processes](https://symfony.com/doc/5.4/components/process.html#running-processes-asynchronously) or [send emails](https://symfony.com/doc/5.4/mailer.html#sending-messages-async) asynchronously.
@@ -109,6 +134,11 @@ See [Doctrine performance guidelines](doctrine.md)
 - Use [paratest](https://github.com/paratestphp/paratest) to parallelize tests
 - Disable code coverage if not necessary
 - Rollback the test database after each test instead of creating a new one
+
+### Deployment
+- Dump the environement variables : `composer dump-env prod`
+- Warmup the cache : `php bin/console cache:warmup`
+- Preload Doctrine metadata: `php bin/console doctrine:mapping:info`
 
 ### Other links
 - https://symfony.com/doc/5.4/performance.html
