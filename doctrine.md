@@ -1,5 +1,6 @@
 # Doctrine performance guidelines
 
+- [Avoid N+1 queries](#avoid-n1-queries)
 - [Use the right fetch mode](#use-the-right-fetch-mode)
 - [Use the right relationship type](#use-the-right-relationship-type)
 - [Use the right hydratation mode](#use-the-right-hydratation-mode)
@@ -22,6 +23,54 @@
 - [Other best practices](#other-best-practices)
 - [Links](#links)
 
+### Avoid N+1 queries
+**1) "eager" fetch mode**
+
+Doctrine will use join to fetch all book's authors
+```php
+class Book {
+    #[ORM\ManyToOne(fetch: 'EAGER')]
+    public Author $author;
+}
+```
+
+**2) join in repository methods**
+
+Doctrine will use join to fetch all book's authors
+```php
+class BookRepository {
+    public function findWithAuthor(int $authorId): array
+    {
+        return $this->createQueryBuilder('b')
+            ->select('b', 'a')
+            ->leftJoin('b.author', 'a')
+            ->getQuery()
+            ->getResult();
+    }
+}
+```
+
+**3) fetch sub-objects in a separate query**
+
+Doctrine will fetch all sub-objects in one separate query and will cache them
+```php
+class BookRepository {
+    public function findWithAuthor(int $authorId): array
+    {
+        $books = $this->findAll();
+        
+        // fetch authors and populate cache
+        $authorIds = array_map(fn (Book $book) => $book->author->id, $books);
+        $authors = $this->createQueryBuilder('a')
+            ->where('id IN (:ids)')->setParameter('ids', $authorIds)
+            ->getQuery()
+            ->getResult();
+
+        return $books;
+    }
+}
+```
+
 ### Use the right fetch mode
 ```php
 /* @ORM\OneToMany(targetEntity="Item", fetch="EAGER") */
@@ -35,7 +84,7 @@ private Collection $items;
 - https://www.doctrine-project.org/projects/doctrine-orm/en/3.6/tutorials/extra-lazy-associations.html
 
 ### Use the right relationship type
-- Use `ManyToOne`relations instead of `OneToOne` to take advandage of lazy loading
+- Use ``relations instead of `OneToOne` to take advandage of lazy loading
 
 ### Use the right hydratation mode
 ```php
