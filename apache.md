@@ -79,10 +79,10 @@ See https://httpd.apache.org/docs/trunk/en/rewrite/avoid.html
 - Each HTTP request is handled by a separate child process with a single thread.
 - Pros: Each process is isolated, so a problem in one does not affect others.
 - Cons: High memory usage. Not as scalable for high traffic.
-- Use Case: stability and non-thread-safe applications.
+- Use Case: `mod_php`, stability and non-thread-safe applications.
 
 ```
-# /etc/apache2/mods-enabled/mpm-worker.conf
+# /etc/apache2/mods-enabled/mpm-prefork.conf
 <IfModule mpm_prefork_module>
   # Maximum number of processes (recommended: (Total RAM - Memory used by the system) / process size)
   ServerLimit 256
@@ -113,6 +113,7 @@ See https://httpd.apache.org/docs/2.4/en/mod/worker.html
 
 #### mpm_event_module
 - Similar to worker, but keep TCP conenctions alive
+- Recommended for PHP application running with PHP-FPM.
 
 See https://httpd.apache.org/docs/2.4/en/mod/event.html
 
