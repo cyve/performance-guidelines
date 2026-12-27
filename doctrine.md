@@ -20,6 +20,7 @@
 - [Use "DEFERRED_EXPLICIT" change tracking policy](#use-deferred_explicit-change-tracking-policy)
 - [Use paginator](#use-paginator)
 - [Use indexes](#use-indexes)
+- [Use replica connection](#use-replica-connection)
 - [Other best practices](#other-best-practices)
 - [Links](#links)
 
@@ -393,6 +394,24 @@ class Product
 **Composite indexes**
 ```php
 #ORM\Index(name: 'author_status_idx', columns: ['author_id', 'status'])
+```
+
+### Use replica connection
+Doctrine will use the primary connection to perform "write" operations (`INSERT`, `UPDATE`, `DELETE`, etc.) and replica connection to perform "read" operations (`SELECT`, etc.)
+```ini
+# .env
+DATABASE_URL="mysql://user:password@mysql:3306/database"
+DATABASE_REPLICA_URL="mysql://ro_user:password@mysql:3306/database"
+```
+```yaml
+# config/packages/doctrine.yaml
+when@prod:
+    doctrine:
+        dbal:
+            url: '%env(resolve:DATABASE_URL)%'
+            replicas:
+                replica_1:
+                    url: '%env(resolve:DATABASE_REPLICA_URL)%'
 ```
 
 ### Other best practices
