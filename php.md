@@ -20,7 +20,7 @@
 - [Code](#code)
 
 ### PHP-FPM
-Set PHP-FPM as handler for `.php` files in Apache configuration
+**Set PHP-FPM as handler for `.php` files in Apache configuration**
 ```
 # /etc/apache2/conf/httpd.conf
 <IfModule proxy_fcgi_module>
@@ -36,7 +36,7 @@ Set PHP-FPM as handler for `.php` files in Apache configuration
 ```
 See https://httpd.apache.org/docs/2.4/en/mod/mod_proxy_fcgi.html
 
-Configure PHP-FPM
+**Configure PHP-FPM**
 ```
 # /etc/php/8.3/fpm/pool.d/www.conf
 
@@ -84,6 +84,22 @@ emergency_restart_interval = 1m
 # Wait 1s before actually killing a process after receiving a KILL signal
 process_control_timeout = 1s
 ```
+
+**Calculate Process Memory**
+
+Average memory per process (in MB):
+```
+ps --no-headers -o "rss,cmd" -C php-fpm | awk '{ sum+=$1} END { print sum/NR/1024 }'
+```
+Total memory usage by all PHP-FPM processes:
+```
+ps --no-headers -o "rss,cmd" -C php-fpm | awk '{ sum+=$1 } END { print sum/1024 " MB" }'
+```
+Memory usage per individual process:
+```
+ps -o pid,rss,cmd -C php-fpm | awk 'NR>1 {print $1, $2/1024 " MB", $3}'
+```
+
 See https://www.php.net/manual/en/install.fpm.configuration.php
 
 ### OPCache
@@ -91,7 +107,7 @@ See https://www.php.net/manual/en/install.fpm.configuration.php
 ; php.ini
 opcache.enable=1
 opcache.memory_consumption=256
-opcache.max_accelerated_files=20000
+opcache.max_accelerated_files=16229 # Use a prime number only (16229, 32531, 65407, etc.)
 opcache.interned_strings_buffer=32
 
 # prod only
@@ -102,6 +118,8 @@ opcache.file_update_protection=0
 opcache.save_comments=0 # /!\ will ignore annotations
 ```
 **Optimising configuration**
+
+Optimize `opcache.max_accelerated_files` using `find . -type f -name "*php" | wc -l` to get the number of PHP files in the application.
 
 Look at the "Zend OPcache" section in the "phpinfo" page :
 - Increase `opcache.memory_consumption` if the "Free memory" metric is close to 0.
