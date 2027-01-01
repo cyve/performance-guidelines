@@ -7,6 +7,7 @@ Backend :
 - https://github.com/phpbench/phpbench
 - https://github.com/sharkdp/hyperfine
 - https://xdebug.org/docs/profiler
+- https://github.com/NoiseByNorthwest/php-spx
 
 Web tools :
 - https://developers.google.com/web/tools/lighthouse
