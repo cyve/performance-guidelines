@@ -49,3 +49,9 @@ request_order="GP"
 ; Default: On
 enable_dl=Off
 ```
+
+### Other resources
+- [OWASP Top Ten 2025](https://top10.owasp.org/2025)
+- [PHP Configuration Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/PHP_Configuration_Cheat_Sheet.html)
+- [Symfony Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Symfony_Cheat_Sheet.html)
+- [Sécuriser votre application Symfony : Guide complet contre les vulnérabilités OWASP Top 10 (2026)](https://www.raitech-digital-agency.com/fr/actualites/securiser-votre-application-symfony-guide-complet-contre-les-vulnerabilites-owasp-top-10)
